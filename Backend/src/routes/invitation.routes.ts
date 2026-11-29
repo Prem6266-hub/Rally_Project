@@ -290,7 +290,7 @@ inviteRouter.patch(
 
 //rally owner to view all invitation send for particular rally
 inviteRouter.get(
-    "rallies/:id/invitations",
+    "/rallies/:id/invitations",
     authenticateToken,
     async (req, res) => {
         const userId = res.locals.userId;

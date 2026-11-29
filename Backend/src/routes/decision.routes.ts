@@ -144,7 +144,7 @@ if (membership.rows.length === 0) {
 });
 
 //voting
-decisionRouter.post("/:id/vote",authenticateToken, async (req, res) => {
+decisionRouter.post("/:id/vote",authenticateToken, async (req, res) => { 
   const userId = res.locals.userId;
   const decisionId = req.params.id;
   const {vote} = req.body;

@@ -63,44 +63,6 @@ export function initializeSocket(httpServer: HttpServer) {
         socket.join(`user:${socket.data.userId}`);
 
         // Join a Rally-specific room.
-        // socket.on("join-rally", async (rallyId: string, callback) => {
-        //     try {
-        //         if (typeof rallyId !== "string" || !rallyId.trim()) {
-        //             return callback?.({
-        //                 error: "Invalid Rally ID",
-        //             });
-        //         }
-
-        //         if(!isValidUUID(rallyId)){
-        //             return callback?.({error: "Invalid Rally ID"});
-        //         }
-
-        //         const result = await pool.query(
-        //             `SELECT 1
-        //              FROM rally_members
-        //              WHERE rally_id = $1 AND user_id = $2`,
-        //             [rallyId, socket.data.userId]
-        //         );
-
-        //         if (result.rows.length === 0) {
-        //             return callback?.({
-        //                 error: "Not a Rally member",
-        //             });
-        //         }
-
-        //         socket.join(`rally:${rallyId}`);
-
-        //         callback?.({
-        //             success: true,
-        //         });
-        //     } catch (error) {
-        //         console.error("Error joining Rally room:", error);
-
-        //         callback?.({
-        //             error: "Could not join Rally room",
-        //         });
-        //     }
-        // });
         socket.on("join-rally", async (rallyId: string, callback) => {
     const respond = typeof callback === "function" ? callback : () => {};
 
@@ -127,6 +89,19 @@ export function initializeSocket(httpServer: HttpServer) {
         console.error("Error joining Rally room:", error);
         respond({ error: "Could not join Rally room" });
     }
+});
+
+        // leave rally
+        socket.on("leave-rally", (rallyId: string, callback) => {
+    const respond = typeof callback === "function" ? callback : () => {};
+
+    if (typeof rallyId !== "string" || !isValidUUID(rallyId)) {
+        return respond({ error: "Invalid Rally ID" });
+    }
+
+    socket.leave(`rally:${rallyId}`);
+
+    respond({ success: true });
 });
 
         socket.on("disconnect", () => {
