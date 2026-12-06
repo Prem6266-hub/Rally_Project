@@ -61,7 +61,7 @@ export interface RespondInvitationResponse {
     data: {
         invitationId: string;
         rallyId: string;
-        invitationStatus: "ACCEPTED" | "REJECTED";
+        invitationStatus: "ACCEPTED" | "DECLINED";
     };
 }
 

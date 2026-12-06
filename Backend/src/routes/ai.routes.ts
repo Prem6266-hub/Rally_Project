@@ -5,6 +5,7 @@ import {
   resolveAIAction,
   getRallyInsights,
   analyzeConversation,
+  getAIConversationHistory,
 } from "../controllers/ai.controller.js";
 
 const aiRouter = Router();
@@ -16,6 +17,7 @@ aiRouter.post(
   resolveAIAction,
 );
 aiRouter.get("/:rallyId/insights", authenticateToken, getRallyInsights);
+aiRouter.get("/:rallyId/history", authenticateToken, getAIConversationHistory);
 aiRouter.post(
   "/:rallyId/conversation-analysis",
   authenticateToken,

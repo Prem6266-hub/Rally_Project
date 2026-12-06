@@ -8,6 +8,7 @@ import type {
     RallyInsightsResponse,
     ConversationAnalysisData,
     ConversationAnalysisResponse,
+    AIConversationHistoryResponse,
 } from "./aiTypes";
 
 //chat with rally ai
@@ -52,5 +53,11 @@ export const analyzeConversation = async (
             method: "POST",
             body: JSON.stringify(analysisData),
         }
+    );
+};
+
+export const getAIConversationHistory = async (rallyId: string) => {
+    return apiRequest<AIConversationHistoryResponse>(
+        `/api/ai/${rallyId}/history`
     );
 };

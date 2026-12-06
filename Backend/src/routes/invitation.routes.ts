@@ -246,7 +246,7 @@ inviteRouter.patch(
             }
 
             // 4. Update the invitation status.
-            const newStatus = action === "ACCEPT" ? "ACCEPTED" : "REJECTED";
+            const newStatus = action === "ACCEPT" ? "ACCEPTED" : "DECLINED";
 
             await client.query(
                 `UPDATE invitations

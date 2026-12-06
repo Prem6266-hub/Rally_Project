@@ -34,3 +34,17 @@ export interface ConversationAnalysisResponse {
     status: string;
     data: unknown;
 }
+
+export interface AIConversationMessage {
+    id: string;
+    role: "user" | "assistant";
+    content: string;
+    created_at: string;
+}
+
+export interface AIConversationHistoryResponse {
+    status: string;
+    data: {
+        messages: AIConversationMessage[];
+    };
+}

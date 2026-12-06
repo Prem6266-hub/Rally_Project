@@ -1,6 +1,11 @@
 import type { Request,Response} from "express";
 import { aiRes, generateRallyInsights, analyzeRallyConversation } from "../services/ai.service.js";
 import { resolvePendingTaskAction } from "../services/ai.tools.service.js";
+import {
+  appendAIConversation,
+  getAIConversation,
+  type AIConversationEntry,
+} from "../services/ai.conversation.service.js";
 
 export const chatWithAi = async(req: Request, res: Response) => {
     try {
@@ -22,6 +27,20 @@ export const chatWithAi = async(req: Request, res: Response) => {
         }
 
         const response = await aiRes(prompt, rallyId,userId);
+        const messages: AIConversationEntry[] = [{ role: "user", content: prompt.trim() }];
+        if (typeof response.text === "string" && response.text.trim()) {
+            messages.push({ role: "assistant", content: response.text.trim() });
+        }
+        for (const result of response.executionResults) {
+            const pendingAction = result.pendingAction;
+            if (pendingAction?.payload?.title) {
+                messages.push({
+                    role: "assistant",
+                    content: `Suggested task: ${pendingAction.payload.title}`,
+                });
+            }
+        }
+        await appendAIConversation(rallyId, userId, messages);
 
         return res.status(200).json({
             status: "success",
@@ -73,6 +92,20 @@ export const resolveAIAction = async (
       userId,
       decision
     );
+    const resolutionMessage =
+      result && typeof result === "object" && "message" in result &&
+      typeof result.message === "string"
+        ? result.message
+        : `Task suggestion ${decision.toLowerCase()}ed.`;
+    await appendAIConversation(rallyId, userId, [
+      {
+        role: "user",
+        content: decision === "CONFIRM"
+          ? "Confirm the suggested task"
+          : "Reject the suggested task",
+      },
+      { role: "assistant", content: resolutionMessage },
+    ]);
 
     return res.status(200).json({
       status: "success",
@@ -112,6 +145,12 @@ export const getRallyInsights = async(req: Request, res: Response) => {
     const result = await generateRallyInsights(
       rallyId, userId
     );
+    const insights = result && typeof result === "object" && "insights" in result &&
+      typeof result.insights === "string" ? result.insights : "No Rally insights were returned.";
+    await appendAIConversation(rallyId, userId, [
+      { role: "user", content: "Show me Rally insights" },
+      { role: "assistant", content: insights },
+    ]);
 
     return res.status(200).json({
       status: "success",
@@ -157,6 +196,15 @@ export const analyzeConversation = async(req: Request, res: Response) => {
 }
 
     const result = await analyzeRallyConversation(rallyId, userId, question);
+    const analysis = result && typeof result === "object" && "analysis" in result &&
+      typeof result.analysis === "string" ? result.analysis : "No conversation analysis was returned.";
+    await appendAIConversation(rallyId, userId, [
+      {
+        role: "user",
+        content: question?.trim() || "Analyze the Rally conversation",
+      },
+      { role: "assistant", content: analysis },
+    ]);
 
     return res.status(200).json({
       status: "success",
@@ -171,3 +219,36 @@ export const analyzeConversation = async(req: Request, res: Response) => {
     });
   }
 }
+
+export const getAIConversationHistory = async (req: Request, res: Response) => {
+  const { rallyId } = req.params;
+  const userId = res.locals.userId;
+
+  if (!rallyId || typeof rallyId !== "string") {
+    return res.status(400).json({
+      status: "error",
+      message: "Rally ID is required",
+    });
+  }
+
+  try {
+    const messages = await getAIConversation(rallyId, userId);
+    return res.status(200).json({
+      status: "success",
+      data: { messages },
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "Rally not found or access denied") {
+      return res.status(404).json({
+        status: "error",
+        message: "Rally not found",
+      });
+    }
+
+    console.error("AI conversation history error:", error);
+    return res.status(500).json({
+      status: "error",
+      message: "Failed to fetch AI conversation history",
+    });
+  }
+};
