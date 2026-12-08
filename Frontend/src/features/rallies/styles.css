@@ -1,0 +1,28 @@
+.rally-card { min-height: 190px; padding: 18px; display: flex; flex-direction: column; position: relative; overflow: hidden; border-color: var(--border); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease; }
+.rally-card:hover,.rally-card:focus-visible { transform: translateY(-4px); border-color: color-mix(in srgb,var(--primary) 55%,var(--border)); background: color-mix(in srgb,var(--primary-soft) 20%,var(--panel)); box-shadow: 0 16px 34px color-mix(in srgb,var(--primary) 14%,transparent); }
+.rally-card:focus-visible { outline: 3px solid color-mix(in srgb,var(--primary) 55%,transparent); outline-offset: 3px; }
+.rally-card .card-footer span:last-child { color: var(--primary); font-weight: 750; transition: transform .18s ease; }
+.rally-card:hover .card-footer span:last-child { transform: translateX(3px); }
+.rally-card-progress { margin-top: 16px; }
+.rally-card-progress-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 7px; color: var(--muted); font-size: 11px; }
+.rally-card-progress-label strong { color: var(--text); font-size: 11px; }
+.rally-card-progress-track { height: 7px; overflow: hidden; border-radius: 999px; background: var(--panel-2); }
+.rally-card-progress-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,var(--primary),#9c7bfa); transition: width .25s ease; }
+.rally-card-progress-count { display: block; margin-top: 6px; color: var(--muted); font-size: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .rally-card,.rally-card .card-footer span:last-child { transition: none; }
+}
+.card-kicker { color: var(--muted); font-size: 12px; font-weight: 750; text-transform: uppercase; }
+.rally-card h3 { margin: 12px 0 7px; font-size: 17px; }
+.card-description { min-height: 42px; font-size: 14px; line-height: 1.5; }
+.card-footer { margin-top: auto; padding-top: 16px; display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.invite-sent-section { margin-top: 18px; }
+.invite-sent-section h3 { margin: 0 0 8px; font-size: 14px; }
+.invite-sent-list { max-height: 240px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+.invite-sent-list::-webkit-scrollbar { width: 9px; }
+.invite-sent-list::-webkit-scrollbar-track { background: var(--scroll-track); border-radius: 8px; }
+.invite-sent-list::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border: 2px solid var(--scroll-track); border-radius: 8px; }
+.invite-sent-list::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+@media (max-width:900px) {
+  .workspace-grid { grid-template-columns: 1fr; }
+}

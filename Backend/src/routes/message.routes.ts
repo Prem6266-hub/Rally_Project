@@ -51,21 +51,25 @@ messageRouter.post("/:id/post/message", authenticateToken, async (req, res) => {
 
     // 2. Save the message.
     const result = await pool.query(
-      `INSERT INTO messages (rally_id, sender_id, content)
-                 VALUES ($1, $2, $3)
-                 RETURNING id, rally_id, sender_id, content,
-                           created_at, updated_at`,
+      `WITH inserted_message AS (
+         INSERT INTO messages (rally_id, sender_id, content)
+         VALUES ($1, $2, $3)
+         RETURNING id, rally_id, sender_id, content, created_at, updated_at
+       )
+       SELECT inserted_message.*, users.name AS sender_name
+       FROM inserted_message
+       JOIN users ON users.id = inserted_message.sender_id`,
       [rallyId, userId, content.trim()],
     );
 
-    // Generate and store embedding without blocking message delivery.
-await storeMessageEmbedding(
-  result.rows[0].id,
-  rallyId,
-  result.rows[0].content
-).catch((error) => {
-  console.error("Message embedding failed:", error);
-});
+    // Generate and store the embedding in the background so it cannot delay delivery.
+    void storeMessageEmbedding(
+      result.rows[0].id,
+      rallyId,
+      result.rows[0].content
+    ).catch((error) => {
+      console.error("Message embedding failed:", error);
+    });
 
     io.to(`rally:${rallyId}`).emit("new-message", result.rows[0]);
 
@@ -597,6 +601,11 @@ messageRouter.patch("/:id/edit", authenticateToken, async(req,res) => {
                 });
             }
 
+            io.to(`rally:${result.rows[0].rally_id}`).emit(
+                "message-updated",
+                result.rows[0]
+            );
+
             return res.status(200).json({
                 status: "success",
                 message: "Message updated successfully",
@@ -645,6 +654,14 @@ messageRouter.delete(
                     message: "Message not found or you cannot delete it",
                 });
             }
+
+            io.to(`rally:${result.rows[0].rally_id}`).emit(
+                "message-deleted",
+                {
+                    messageId: result.rows[0].id,
+                    rallyId: result.rows[0].rally_id,
+                }
+            );
 
             return res.status(200).json({
                 status: "success",

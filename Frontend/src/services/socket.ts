@@ -11,6 +11,8 @@ interface JoinRoomResponse {
 
 interface ServerToClientEvents {
     "new-message": (message: Message) => void;
+    "message-updated": (message: Message) => void;
+    "message-deleted": (data: { messageId: string; rallyId: string }) => void;
     "new-task": (task: Task) => void;
     "task-assigned": (task: Task) => void;
     "new-decision": (decision: Decision) => void;
