@@ -16,7 +16,7 @@ app.use(cookieParser());
 
 app.use(
   cors({
-    origin: "http://localhost:5173", //have to replace with real frontend route
+    origin: process.env.CLIENT_URL || "http://localhost:5173", //have to replace with real frontend route
     credentials: true,
   })
 )
