@@ -28,7 +28,7 @@ function setAuthCookie(res: Response, userId: string){
   res.cookie("rally_token", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
     maxAge: COOKIE_MAX_AGE,
     path: "/",
   });
@@ -201,7 +201,7 @@ authRouter.post("/logout", async (_req,res) => {
     res.clearCookie('rally_token', {    //clearCookie option should match those options which used while setting cookie specially path, samesite, secure
       httpOnly:true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       path: "/",
     });
 
